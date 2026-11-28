@@ -4,7 +4,7 @@
      la versión nueva en segundo plano (llega en la siguiente apertura).
    - La música se guarda la primera vez que suena.
    - Los niveles en línea se piden a internet y, sin conexión, se usa la última copia. */
-const CACHE = "plopdoku-5.2";
+const CACHE = "plopdoku-5.2b";
 const BASICOS = ["./", "./index.html", "./manifest.webmanifest", "./iconos/icono-192.png", "./iconos/icono-512.png", "./iconos/icono-maskable-512.png", "./iconos/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICOS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
