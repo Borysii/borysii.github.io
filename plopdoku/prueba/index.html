@@ -1601,6 +1601,17 @@ html:not(.modo-web) .solo-web { display: none !important; }
 main.juego > .zona-tablero { margin-inline: auto; width: 100%; }
 main.juego.compacto > .reglas-mini { display: none; }
 .hoja { max-height: min(88vh, 88dvh); }
+.tarjeta-centro { max-height: min(92vh, 92dvh); overflow-y: auto; }
+/* ✕ flotante para salir de cualquier menú, aunque se haya bajado hasta el final */
+.cerrar-x {
+  position: sticky; top: 0; float: right; z-index: 6;
+  width: 40px; height: 40px; margin: -4px -8px -40px 0; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--tarjeta); color: var(--tinta);
+  font: 900 18px/1 "Nunito", system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 3px 0 var(--labio), 0 4px 10px rgba(0, 0, 0, .18);
+}
+.cerrar-x:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--labio); }
 
 /* Pantalla horizontal (computadora, tableta acostada): tablero a la izquierda y controles a la derecha */
 @media (orientation: landscape) and (min-aspect-ratio: 6/5) {
@@ -3179,6 +3190,7 @@ async function revisarRachas() {
       const si = await preguntar({ icono: "😢", titulo: T("¡Se rompió tu racha!"),
         texto: T("Ayer no jugaste y tu ") + k.nombre + T(" de ") + k.r[k.campo] + T(" días se rompió. Puedes recuperarla viendo un anuncio. Si no, empieza de cero."),
         si: T("▶ Recuperar racha"), no: T("Dejarla"), anuncio: true });
+      if (si === null) continue;                 // salió sin decidir: se le vuelve a preguntar al abrir
       if (si && await Anuncios.recompensa(T("Recuperar ") + k.nombre)) {
         k.r.ultimo = hoyISO(-1);                 // como si ayer hubieras jugado
         avisar(T("🎉 ¡Racha recuperada! Juega hoy para que siga creciendo."));
@@ -5230,10 +5242,24 @@ function simularAnuncio(titulo, segundos, conPremio) {
 function abrir(id, foco) { $(id).classList.add("visible"); if (foco) foco.focus(); }
 function cerrar(id) { $(id).classList.remove("visible"); }
 function cerrarTodo() { ["veloInicio", "veloVictoria", "veloDerrota", "veloConfirmar", "veloAjustes", "veloEventos", "veloDiario", "veloColeccion", "veloVictorias"].forEach(cerrar); }
-/* Tocar fuera de un menú lo cierra (solo menús que no piden decidir nada) */
-["veloAjustes", "veloInicio", "veloEventos", "veloDiario", "veloColeccion", "veloVictorias"].forEach(id => {
+/* Salir de cualquier menú: con la ✕ flotante o tocando afuera.
+   En las preguntas, salir no decide nada (por ejemplo, la racha se puede recuperar después). */
+function cerrarMenu(id) {
+  if (id === "veloConfirmar") return responder(null);
+  if (id === "veloVictoria") return despuesDeGanar("mapa");
+  if (id === "veloDerrota") { cerrar("veloDerrota"); return mostrarMapa(); }
+  cerrar(id);
+}
+["veloAjustes", "veloInicio", "veloEventos", "veloDiario", "veloColeccion", "veloVictorias", "veloConfirmar", "veloVictoria", "veloDerrota"].forEach(id => {
   const v = $(id);
-  if (v) v.addEventListener("click", e => { if (e.target === v) cerrar(id); });
+  if (!v) return;
+  v.addEventListener("click", e => { if (e.target === v) cerrarMenu(id); });
+  const caja = v.querySelector(".hoja, .tarjeta-centro");
+  if (!caja) return;
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "cerrar-x"; x.setAttribute("aria-label", T("Cerrar")); x.textContent = "✕";
+  x.addEventListener("click", e => { e.stopPropagation(); cerrarMenu(id); });
+  caja.insertBefore(x, caja.firstChild);
 });
 
 let respuestaPendiente = null;
@@ -5289,7 +5315,7 @@ function aplicarFiguras(v) {
 function manejarAtras() {
   if (!$("pantallaCarga").hidden) return true;      // durante la carga no cierra la app
   if ($("veloAnuncio").classList.contains("visible")) return true;
-  if ($("veloConfirmar").classList.contains("visible")) { responder(false); return true; }
+  if ($("veloConfirmar").classList.contains("visible")) { responder(null); return true; }
   if ($("veloAjustes").classList.contains("visible")) { cerrar("veloAjustes"); return true; }
   if ($("veloInicio").classList.contains("visible")) { cerrar("veloInicio"); return true; }
   if ($("veloEventos").classList.contains("visible")) { cerrar("veloEventos"); return true; }
