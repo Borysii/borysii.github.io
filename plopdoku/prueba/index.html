@@ -16,7 +16,18 @@
 <meta property="og:title" content="PlopDoku">
 <meta property="og:description" content="El juego de lógica más apestoso. ¡Juega gratis en tu navegador!">
 <meta property="og:image" content="https://borysii.github.io/plopdoku/jugar/iconos/compartir.png">
-<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script>
+/* Solo en la copia de prueba: muestra en pantalla cualquier error, para poder diagnosticarlo con una captura */
+(function(){
+  function mostrar(t){
+    var d=document.getElementById("errorPrueba");
+    if(!d){d=document.createElement("div");d.id="errorPrueba";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:13px/1.35 monospace;padding:10px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(d);}
+    d.textContent+=t+"\n";
+  }
+  window.addEventListener("error",function(e){mostrar("ERROR: "+e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno+")");});
+  window.addEventListener("unhandledrejection",function(e){mostrar("PROMESA: "+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});
+})();
+</script>
 <style>
   body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* En CrazyGames no se permiten enlaces externos, donaciones ni instalar la app */
