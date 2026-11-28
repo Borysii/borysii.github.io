@@ -5817,9 +5817,11 @@ $("btnBorrarProgreso").addEventListener("click", async () => {
   cerrar("veloAjustes");
   const si = await preguntar({ icono: "🧹", titulo: T("¿Borrar progreso?"), texto: T("Se pierden todas las estrellas y los niveles desbloqueados."), si: T("Borrar"), peligro: true });
   if (!si) return;
-  progreso = { estrellas: {}, ganados: 0 };
+  progreso = { estrellas: {}, ganados: 0, coleccion: [], equipo: { popo: "p-clasico", tablero: "t-clasico" },
+    diario: { racha: 0, mejor: 0, ultimo: null, jugados: 0 }, victorias: { dias: 0, ultimo: null }, reserva: { ...RESERVA_INICIAL } };
   guardarProgreso();
-  mostrarMapa();
+  borrarPartida();
+  setTimeout(() => location.reload(), window.CG ? 1700 : 150);   // recarga limpia
 });
 
 $("btnJugar").addEventListener("click", () => {
