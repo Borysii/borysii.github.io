@@ -1579,6 +1579,11 @@ html:not(.modo-web) .solo-web { display: none !important; }
 }
 
 
+/* Teléfono en navegador: tablero más chico y sin tarjetas de reglas cuando no cabe */
+main.juego > .zona-tablero { margin-inline: auto; width: 100%; }
+main.juego.compacto > .reglas-mini { display: none; }
+.hoja { max-height: min(88vh, 88dvh); }
+
 /* Pantalla horizontal (computadora, tableta acostada): tablero a la izquierda y controles a la derecha */
 @media (orientation: landscape) and (min-aspect-ratio: 6/5) {
   main.juego {
@@ -5146,7 +5151,12 @@ function simularAnuncio(titulo, segundos, conPremio) {
 /* ---------------- 7. INTERFAZ GENERAL ---------------- */
 function abrir(id, foco) { $(id).classList.add("visible"); if (foco) foco.focus(); }
 function cerrar(id) { $(id).classList.remove("visible"); }
-function cerrarTodo() { ["veloInicio", "veloVictoria", "veloDerrota", "veloConfirmar", "veloAjustes", "veloEventos", "veloDiario", "veloColeccion"].forEach(cerrar); }
+function cerrarTodo() { ["veloInicio", "veloVictoria", "veloDerrota", "veloConfirmar", "veloAjustes", "veloEventos", "veloDiario", "veloColeccion", "veloVictorias"].forEach(cerrar); }
+/* Tocar fuera de un menú lo cierra (solo menús que no piden decidir nada) */
+["veloAjustes", "veloInicio", "veloEventos", "veloDiario", "veloColeccion", "veloVictorias"].forEach(id => {
+  const v = $(id);
+  if (v) v.addEventListener("click", e => { if (e.target === v) cerrar(id); });
+});
 
 let respuestaPendiente = null;
 function preguntar({ icono, titulo, texto, si = T("Sí"), no = T("Ahora no"), anuncio = false, peligro = false }) {
@@ -5975,6 +5985,36 @@ $("btnMusica").setAttribute("aria-checked", String(Musica.activa));
 $("volumenMusica").value = Musica.volumen;
 $("volumenMusica").disabled = !Musica.activa;
 Anuncios.iniciar();
+/* En el navegador del teléfono la barra del navegador quita altura: el tablero se achica
+   (y, si hace falta, se ocultan las tarjetas de reglas) para que los botones de abajo se vean */
+function ajustarAlto() {
+  const j = $("pantallaJuego");
+  if (!j || j.hidden) return;
+  const z = j.querySelector(".zona-tablero"), acc = j.querySelector(".acciones-juego");
+  j.classList.remove("compacto"); z.style.maxWidth = "";
+  if (window.matchMedia("(orientation: landscape) and (min-aspect-ratio: 6/5)").matches) return;
+  const alto = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const sobra = () => acc.getBoundingClientRect().bottom + window.scrollY + 10 - alto;
+  const ancho0 = z.getBoundingClientRect().width;
+  let s = sobra();
+  if (s <= 0) return;
+  const paso1 = Math.min(s, ancho0 * 0.12);              // primero achica un poco el tablero
+  z.style.maxWidth = Math.round(ancho0 - paso1) + "px";
+  s = sobra();
+  if (s <= 0) return;
+  j.classList.add("compacto");                            // luego oculta las tarjetas de reglas
+  s = sobra();
+  if (s <= 0) return;
+  z.style.maxWidth = Math.max(230, Math.round(z.getBoundingClientRect().width - s)) + "px";
+}
+let temporizadorAlto = null;
+const pedirAjusteAlto = () => { clearTimeout(temporizadorAlto); temporizadorAlto = setTimeout(ajustarAlto, 120); };
+window.addEventListener("resize", pedirAjusteAlto);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", pedirAjusteAlto);
+(function () {
+  const cargarOriginal = cargarNivel;
+  cargarNivel = function () { const r = cargarOriginal.apply(this, arguments); requestAnimationFrame(() => requestAnimationFrame(ajustarAlto)); setTimeout(ajustarAlto, 450); return r; };
+})();
 mostrarMapa();
 
 /* Pantalla de carga: se va cuando todo está listo (mínimo 1.3 s,
