@@ -6158,7 +6158,12 @@ $("consejoCarga").textContent = T("Consejo: ") + CONSEJOS[Math.floor(Math.random
     carga.hidden = true;
     if (window.CG) { try { CG.game.loadingStop(); } catch (e) {} }
     if (!leerGuardado("plopdoku-tutorial", false)) { Tutorial.abrir(); Tutorial.ir(3); Tutorial.alAbrirApp = true; return; }   // CrazyGames: los nuevos caen directo en la práctica jugable
-    await revisarRachas(); ofrecerContinuar();
+    await revisarRachas();
+    const pg = partidaGuardada();
+    if (pg && pg.id && !String(pg.id).startsWith("diario-")) { const i = niveles.findIndex(n => n.id === pg.id); if (i >= 0 && !bloqueado(i)) { cargarNivel(i, true); return; } }
+    const sig = caminoIndices().find(i => !progreso.estrellas[niveles[i].id] && !bloqueado(i));
+    if (sig !== undefined) { cargarNivel(sig); return; }
+    ofrecerContinuar();
   }, 750);
 })();
 
