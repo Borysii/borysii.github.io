@@ -2705,7 +2705,7 @@ const Tutorial = {
     $("tutorial").hidden = true;
     document.body.classList.remove("con-tutorial");
     guardar("plopdoku-tutorial", true);
-    Practica.detener();
+    Practica.detener(); juegoCG(false);
     const alAbrir = this.alAbrirApp; this.alAbrirApp = false;
     if (jugar) { mostrarMapa(); setTimeout(() => { const b = $("btnJugarFlotante"); if (b && !b.hidden) b.click(); }, 350); }
     else if (alAbrir) revisarRachas().then(ofrecerContinuar);       // lo que normalmente se revisa al abrir
@@ -2725,7 +2725,7 @@ const Tutorial = {
     $("tutoSiguiente").textContent = p === 0 ? T("Empezar") : p === this.total - 1 ? T("¡A jugar!") : p === 3 && !this.practicaHecha ? T("Saltar práctica") : T("Siguiente");
     $("tutoCuerpo").scrollTop = 0;
     this.sincronizar();
-    if (p === 3) Practica.iniciar(); else Practica.detener();
+    if (p === 3) { Practica.iniciar(); juegoCG(true); } else Practica.detener();
     if (p === this.total - 1) { Efectos.confeti(); Sonidos.cadena && Sonidos.cadena(); }
   },
   sincronizar() {
